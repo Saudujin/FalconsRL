@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ارسم شعار فالكونز | Falcons Fan Art</title>
+  <style>
+    :root{
+      --green:#00bf6f;
+      --dark:#0b0f0e;
+      --light:#f6f7f8;
+      --gold:#c6a04f;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial; background:var(--light); color:#111}
+    a{color:var(--green)}
+
+    /* Layout */
+    .wrap{display:grid; grid-template-columns: 320px 1fr; min-height:100svh}
+    @media (max-width: 900px){.wrap{grid-template-columns:1fr}}
+
+    /* Sidebar */
+    .side{background:#fff; border-inline-end:1px solid #e7e7e7; padding:20px; position:relative}
+    .side .logo{width:120px; height:auto; display:block; margin-inline:auto 0}
+    .side h1{font-size:22px; margin:16px 0 8px; letter-spacing:.5px}
+    .side p{margin:0 0 10px; color:#444; line-height:1.5}
+    .banner{width:100%; border-radius:14px; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,.08); margin-top:14px}
+    .banner img{width:100%; display:block}
+    .sponsors{opacity:.65; font-size:12px; margin-top:8px}
+
+    /* Main */
+    .main{display:grid; grid-template-rows:auto 1fr auto; padding:20px; gap:14px}
+    .toolbar, .footer{background:#fff; border:1px solid #e7e7e7; border-radius:14px; padding:10px 12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+    .toolbar label{font-size:13px; color:#333}
+    .toolbar button{cursor:pointer; border:1px solid #e7e7e7; background:#fff; padding:8px 12px; border-radius:10px; font-weight:600}
+    .toolbar button:hover{background:#fafafa}
+    .toolbar button.primary{background:var(--green); color:#fff; border-color:var(--green)}
+    .toolbar button.danger{background:#ef4444; color:#fff; border-color:#ef4444}
+    .toolbar .sep{flex:0 0 1px; height:28px; background:#eaeaea; margin-inline:6px}
+    input[type="color"], select, input[type="range"]{accent-color:var(--green)}
+
+    /* Canvas area */
+    .stage{position:relative; background: #fff; border:1px solid #e7e7e7; border-radius:14px; overflow:hidden; display:grid; place-items:center}
+    .guide{position:absolute; inset:20px; display:none; justify-content:center; align-items:center; pointer-events:none;}
+    .guide img{max-width:90%; max-height:90%; opacity:.12; filter:grayscale(100%)}
+    .guide.show{display:flex}
+    canvas{background:#fff; width:100%; height:100%; touch-action:none}
+
+    .footer{justify-content:space-between}
+    .hint{font-size:13px; color:#555}
+
+    /* Popup Modal */
+    .modal-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; padding:20px; z-index:50}
+    .modal{background:#000; border-radius:16px; width:min(900px, 96vw); aspect-ratio:16/9; position:relative; overflow:hidden}
+    .modal iframe{width:100%; height:100%; border:0}
+    .modal .close{position:absolute; top:8px; inset-inline-end:8px; background:#111; color:#fff; border:none; border-radius:10px; padding:8px 12px; cursor:pointer; opacity:.9}
+    .modal-backdrop.show{display:flex}
+
+    /* Tiny badge */
+    .badge{background:var(--dark); color:#fff; font-size:12px; padding:4px 8px; border-radius:999px}
+    .sponsor-strip{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+  .sponsor-strip img{height:26px;object-fit:contain;filter:grayscale(100%);opacity:.9}
+  .sponsor-strip img:hover{filter:none;opacity:1}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Sidebar -->
+    <aside class="side">
+      <img class="logo" src="Team_Falcons_2022_allmode.png" alt="Team Falcons Logo" />
+      <h1>ارسم شعار فالكونز</h1>
+      <p>فعالية لمحبي <span class="badge">Team Falcons</span> — ارسم الشعار بطريقتك واضغط "تصدير" لحفظ الرسم ومشاركتنا أفضل الإبداعات.</p>
+      <div class="banner">
+        <img src="HEADER.jpg" alt="Falcons Documentary Banner" />
+      </div>
+
+      <h2 style="font-size:14px;margin:14px 0 6px;color:#222">الرعاة</h2>
+      <div class="sponsor-strip">
+        <!-- ضع شعارات الرعاة داخل مجلد sponsors بنفس الأسماء التالية أو غيّرها كما تحب -->
+        <img src="sponsors/redbull.png" alt="Red Bull">
+        <img src="sponsors/barns.png" alt="Barn's">
+        <img src="sponsors/neo.png" alt="NEO">
+        <img src="sponsors/kudu.png" alt="KUDU">
+        <img src="sponsors/derrah.png" alt="Derrah">
+        <img src="sponsors/youtube.png" alt="YouTube">
+      </div>
+
+      <p class="sponsors">* ضَع <strong>HEADER.jpg</strong> و <strong>Team_Falcons_2022_allmode.png</strong> بجانب هذا الملف، وملفات الشعارات داخل مجلد <code>./sponsors</code>.</p>
+    </aside>
+
+    <!-- Main → tools, canvas, footer -->
+    <main class="main">
+      <div class="toolbar">
+        <label>الأداة:
+          <select id="tool">
+            <option value="pen">قلم</option>
+            <option value="eraser">ممحاة</option>
+          </select>
+        </label>
+        <label>اللون: <input id="color" type="color" value="#00bf6f"></label>
+        <label>الحجم: <input id="size" type="range" min="2" max="40" value="10"></label>
+        <span class="sep"></span>
+        <button id="undoBtn" title="تراجع (Ctrl+Z)">تراجع</button>
+        <button id="redoBtn" title="إعادة (Ctrl+Y)">إعادة</button>
+        <button id="clearBtn" class="danger" title="مسح الكل">مسح</button>
+        <span class="sep"></span>
+        <label><input type="checkbox" id="guideToggle"> إظهار مرجع الشعار (فاتح)</label>
+        <span class="sep"></span>
+        <button id="exportBtn" class="primary">تصدير الرسم PNG</button>
+      </div>
+
+      <section class="stage" id="stage">
+        <div class="guide" id="guide"><img src="Team_Falcons_2022_allmode.png" alt="Falcons guide" /></div>
+        <canvas id="board" width="1800" height="1100" aria-label="لوحة الرسم"></canvas>
+      </section>
+
+      <div class="footer">
+        <div class="hint">نصيحة: جرّب اللون الأخضر للشعار (#00BF6F) أو ارسم بأسلوبك الخاص. يدعم الماوس واللمس.</div>
+        <div class="hint">صُنِع بحب لعشاق فالكونز 🦅</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Documentary popup -->
+  <div class="modal-backdrop" id="docModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="وثائقي فالكونز">
+      <button class="close" id="closeModal" aria-label="إغلاق">إغلاق ✕</button>
+      <iframe 
+        src="https://www.youtube.com/embed/pU1L6kjYvKY?autoplay=1&start=1907" 
+        allow="autoplay; encrypted-media; picture-in-picture" 
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+
+  <script>
+    // ===== Canvas setup =====
+    const canvas = document.getElementById('board');
+    const ctx = canvas.getContext('2d');
+    const stage = document.getElementById('stage');
+
+    // crisp white background so exported PNG isn't transparent
+    function paintBackground(){
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.restore();
+    }
+    paintBackground();
+
+    let drawing = false;
+    let last = null;
+
+    const toolSel = document.getElementById('tool');
+    const colorSel = document.getElementById('color');
+    const sizeSel = document.getElementById('size');
+
+    // Undo/Redo stacks
+    const undoStack = [];
+    const redoStack = [];
+
+    function snapshot(){
+      undoStack.push(canvas.toDataURL());
+      if(undoStack.length>50) undoStack.shift();
+      // clear redo on new action
+      redoStack.length = 0;
+    }
+
+    function restoreFrom(dataURL){
+      const img = new Image();
+      img.onload = ()=>{
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        paintBackground();
+        ctx.drawImage(img,0,0);
+      };
+      img.src = dataURL;
+    }
+
+    function getPos(e){
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.touches? e.touches[0].clientX : e.clientX) - rect.left;
+      const y = (e.touches? e.touches[0].clientY : e.clientY) - rect.top;
+      // scale to canvas size
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {x: x*scaleX, y: y*scaleY};
+    }
+
+    function start(e){
+      e.preventDefault();
+      snapshot();
+      drawing = true;
+      last = getPos(e);
+    }
+
+    function draw(e){
+      if(!drawing) return;
+      const p = getPos(e);
+      const size = parseInt(sizeSel.value,10);
+      ctx.lineJoin = ctx.lineCap = 'round';
+      if(toolSel.value==='eraser'){
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+      }else{
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = colorSel.value;
+      }
+      ctx.lineWidth = size;
+      ctx.beginPath();
+      ctx.moveTo(last.x, last.y);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      last = p;
+    }
+
+    function end(){
+      drawing = false; last = null;
+    }
+
+    // Mouse
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', draw);
+    window.addEventListener('mouseup', end);
+    // Touch
+    canvas.addEventListener('touchstart', start, {passive:false});
+    canvas.addEventListener('touchmove', draw, {passive:false});
+    canvas.addEventListener('touchend', end);
+
+    // Buttons
+    document.getElementById('clearBtn').onclick = ()=>{
+      snapshot();
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      paintBackground();
+    };
+
+    document.getElementById('undoBtn').onclick = ()=>{
+      if(undoStack.length){
+        const img = undoStack.pop();
+        redoStack.push(canvas.toDataURL());
+        restoreFrom(img);
+      }
+    };
+    document.getElementById('redoBtn').onclick = ()=>{
+      if(redoStack.length){
+        const img = redoStack.pop();
+        undoStack.push(canvas.toDataURL());
+        restoreFrom(img);
+      }
+    };
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e)=>{
+      if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z'){ e.preventDefault(); document.getElementById('undoBtn').click(); }
+      if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='y'){ e.preventDefault(); document.getElementById('redoBtn').click(); }
+    });
+
+    // Guide toggle
+    const guide = document.getElementById('guide');
+    document.getElementById('guideToggle').addEventListener('change', (e)=>{
+      guide.classList.toggle('show', e.target.checked);
+    });
+
+    // Export
+    document.getElementById('exportBtn').onclick = ()=>{
+      // Hide guide for clean export (not on canvas anyway, but just in case)
+      const was = guide.classList.contains('show');
+      guide.classList.remove('show');
+      setTimeout(()=>{
+        const url = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'falcons_drawing.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        if(was) guide.classList.add('show');
+      }, 0);
+    };
+
+    // ===== Modal logic =====
+    const modal = document.getElementById('docModal');
+    const closeBtn = document.getElementById('closeModal');
+    function openModal(){ modal.classList.add('show'); }
+    function closeModal(){ modal.classList.remove('show'); }
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e)=>{ if(e.target===modal) closeModal(); });
+
+    // Show on load after a tiny delay
+    window.addEventListener('load', ()=>{
+      setTimeout(openModal, 450);
+    });
+  </script>
+</body>
+</html>
